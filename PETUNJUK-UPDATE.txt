@@ -1,0 +1,14 @@
+UPDATE LANDING PAGE WEBGIS PEMANTAUAN PINTU AIR JAKARTA
+
+Isi paket:
+- index.html: landing page dengan video background.
+- assets/waduk-jatiluhur.mp4: video background tanpa audio, dipotong untuk mengambil bagian panorama.
+
+Cara memasang pada repository GitHub Pages yang SUDAH ADA:
+1. Buka repository pemantauan-pintu-air-jakarta.
+2. Ganti file index.html dengan index.html dari paket ini.
+3. Upload folder assets beserta waduk-jatiluhur.mp4 ke root repository (jaga struktur folder assets/).
+4. Jangan hapus folder css/, js/, dan data/ WebGIS yang sudah ada di repository. File HTML WebGIS memerlukan folder-folder tersebut.
+5. Tunggu GitHub Pages selesai deploy, lalu refresh website.
+
+Catatan: video menampilkan Waduk Jatiluhur, bukan Jakarta. Karena itu ada keterangan bahwa video hanya visual ilustratif, bukan dokumentasi kondisi Jakarta.

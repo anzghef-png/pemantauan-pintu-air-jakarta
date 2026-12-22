@@ -126,11 +126,142 @@
             .leaflet-bottom.leaflet-right { margin-bottom:8px; }
             .leaflet-bottom.leaflet-left { margin-bottom:3px; }
         }
+
+        /* Fakta waduk: tombol kecil dan panel yang bisa dibuka/tutup */
+        .water-facts-toggle {
+            position:absolute; z-index:1000; top:78px; right:18px;
+            display:flex; align-items:center; gap:12px;
+            min-width:260px; max-width:calc(100vw - 36px);
+            border:1px solid rgba(255,255,255,.95); border-radius:17px;
+            padding:13px 16px; background:linear-gradient(135deg,#ffffff 0%,#edfaff 100%);
+            color:#16445a; box-shadow:0 8px 24px rgba(16,45,62,.22);
+            text-align:left; cursor:pointer;
+            transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+        .water-facts-toggle:hover {
+            transform:translateY(-2px);
+            box-shadow:0 11px 28px rgba(16,45,62,.27);
+            background:linear-gradient(135deg,#ffffff 0%,#dff5fc 100%);
+        }
+        .water-facts-toggle:focus-visible {
+            outline:3px solid #28a7cc; outline-offset:3px;
+        }
+        .water-facts-toggle .fact-icon {
+            display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px;
+            border-radius:13px; background:linear-gradient(145deg,#d9f4fb,#bce8f4);
+            font-size:21px;
+        }
+        .fact-button-copy { display:flex; flex-direction:column; gap:4px; min-width:0; }
+        .fact-button-copy strong { font:800 14px/1.2 Inter,Arial,sans-serif; color:#153e52; }
+        .fact-button-copy small { font:500 10px/1.3 Inter,Arial,sans-serif; color:#64808e; }
+        .fact-chevron { margin-left:auto; color:#1685a8; font-size:20px; font-weight:800; }
+        .water-facts-toggle[aria-expanded="true"] .fact-chevron { transform:rotate(180deg); }
+        .water-facts-panel {
+            position:absolute; z-index:1001; top:148px; right:18px;
+            width:min(340px, calc(100vw - 36px)); max-height:min(70vh, 560px);
+            overflow:auto; padding:17px; border-radius:16px;
+            background:rgba(255,255,255,.97);
+            border:1px solid rgba(222,235,241,.95);
+            box-shadow:0 12px 34px rgba(16,45,62,.22);
+            color:#284353; font-family:Inter,Arial,sans-serif;
+        }
+        .water-facts-panel[hidden] { display:none!important; }
+        .water-facts-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:12px; }
+        .water-facts-kicker { color:#1685a8; font-size:9px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; }
+        .water-facts-title { margin:4px 0 0; font-size:17px; line-height:1.25; color:#17394c; }
+        .water-facts-close {
+            flex:0 0 auto; border:0; border-radius:50%; width:28px; height:28px;
+            background:#edf4f7; color:#315467; cursor:pointer; font-size:17px;
+        }
+        .water-fact {
+            padding:11px 0; border-top:1px solid #e7eef2;
+        }
+        .water-fact strong { display:block; color:#087da4; font-size:19px; line-height:1.2; margin-bottom:4px; }
+        .water-fact p { margin:0; color:#526b79; font-size:11px; line-height:1.55; }
+        .water-facts-source { margin-top:10px; padding-top:10px; border-top:1px solid #e7eef2; }
+        .water-facts-source p { margin:0 0 7px; color:#6a7f8a; font-size:9px; line-height:1.4; }
+        .water-facts-source a { display:block; margin:6px 0; color:#087da4; font-size:10px; line-height:1.4; text-decoration:underline; }
+        @media(max-width:640px) {
+            .water-facts-toggle { top:70px; right:12px; min-width:240px; padding:11px 13px; }
+            .water-facts-toggle .fact-icon { flex-basis:38px; width:38px; height:38px; }
+            .fact-button-copy strong { font-size:13px; }
+            .water-facts-panel { top:137px; right:10px; width:min(320px,calc(100vw - 20px)); max-height:62vh; }
+        }
+
+
+        /* Kontrol pilihan basemap */
+        .leaflet-control-layers {
+            border:1px solid rgba(220,232,239,.95)!important;
+            border-radius:12px!important;
+            box-shadow:0 5px 18px rgba(16,45,62,.16)!important;
+            color:#25485a;
+            font:600 11px Inter,Arial,sans-serif;
+        }
+        .leaflet-control-layers-toggle {
+            width:42px!important; height:42px!important;
+            background-size:22px 22px!important;
+            border-radius:11px!important;
+        }
+        .leaflet-control-layers-expanded {
+            padding:11px 13px!important;
+            background:rgba(255,255,255,.97)!important;
+        }
+        .leaflet-control-layers label { margin:5px 0; cursor:pointer; }
+        .leaflet-control-layers-separator { border-top:1px solid #e7eef2!important; }
+
         </style>
         <title>Pemantauan Pintu Air Jakarta | WebGIS</title>
     </head>
     <body>
         <div id="map" aria-label="Peta interaktif pemantauan pintu air Jakarta"></div>
+
+        <button id="waterFactsToggle" class="water-facts-toggle" type="button"
+                aria-expanded="false" aria-controls="waterFactsPanel">
+            <span class="fact-icon" aria-hidden="true">💧</span>
+            <span class="fact-button-copy">
+                <strong>Fakta Waduk Jakarta</strong>
+                <small>Kenali waduk dan situ di ibu kota</small>
+            </span>
+            <span class="fact-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <section id="waterFactsPanel" class="water-facts-panel" aria-label="Fakta waduk dan situ Jakarta" hidden>
+            <div class="water-facts-head">
+                <div>
+                    <div class="water-facts-kicker">Tahukah kamu?</div>
+                    <h2 class="water-facts-title">Waduk bukan sekadar tempat menampung air</h2>
+                </div>
+                <button id="waterFactsClose" class="water-facts-close" type="button" aria-label="Tutup">×</button>
+            </div>
+
+            <article class="water-fact">
+                <strong>147 lokasi</strong>
+                <p>Dinas SDA DKI Jakarta menyebut terdapat 147 waduk, situ, dan embung yang tersebar di lima wilayah administrasi Jakarta.</p>
+            </article>
+            <article class="water-fact">
+                <strong>±14 juta m³</strong>
+                <p>Total kapasitas tampungan waduk/embung terbangun yang dilaporkan Dinas SDA mencapai sekitar 14.005.600 meter kubik.</p>
+            </article>
+            <article class="water-fact">
+                <strong>61 lokasi di Jakarta Timur</strong>
+                <p>Jakarta Timur memiliki jumlah terbanyak dalam data tersebut, disusul Jakarta Selatan (35), Jakarta Utara (25), Jakarta Barat (23), dan Jakarta Pusat (3).</p>
+            </article>
+            <article class="water-fact">
+                <strong>Waduk Pluit · sejak 1960</strong>
+                <p>Waduk Pluit berada di Penjaringan, Jakarta Utara. Data Dinas SDA mencatat tahun pembangunannya pada 1960. Kawasan ini juga memiliki fasilitas publik seperti tempat memancing dan jogging track.</p>
+            </article>
+            <article class="water-fact">
+                <strong>Fungsi lebih dari pengendalian banjir</strong>
+                <p>Waduk, situ, dan embung juga mendukung konservasi air, pengelolaan lingkungan, ruang terbuka publik, rekreasi, serta edukasi.</p>
+            </article>
+
+            <div class="water-facts-source">
+                <p><b>Sumber resmi:</b> Dinas Sumber Daya Air DKI Jakarta dan Pemprov DKI Jakarta. Angka mengikuti publikasi sumber dan bukan data pemantauan real-time.</p>
+                <a href="https://dsda.jakarta.go.id/detail-artikel/tak-hanya-pengendali-banjir-pembangunan-embung-waduk-di-jakarta-mulai-terapkan-nbs-dan-ruang-terbuka-publik/147" target="_blank" rel="noopener">Dinas SDA — 147 waduk/situ/embung dan kapasitas tampungan</a>
+                <a href="https://dsda.jakarta.go.id/detail-informasi-infrastruktur/26" target="_blank" rel="noopener">Dinas SDA — Profil Waduk Pluit</a>
+                <a href="https://dsda.jakarta.go.id/infrastruktur/infrastrukturwadukembung" target="_blank" rel="noopener">Dinas SDA — Fungsi waduk, situ, dan embung</a>
+            </div>
+        </section>
+
         <div class="north-arrow" aria-label="Arah utara">U<span>↑</span></div>
         <aside id="side-panel" class="floating-panel" aria-label="Panel kontrol peta">
             <div class="brand">
@@ -283,6 +414,34 @@
         });
         layer_GoogleSatellite_0;
         map.addLayer(layer_GoogleSatellite_0);
+
+        // Pilihan basemap: Google Road (default), Esri Satellite, dan Esri Topographic.
+        var layer_EsriSatellite = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+                maxZoom: 19,
+                attribution: 'Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+            }
+        );
+        var layer_EsriTopo = L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+            {
+                maxZoom: 19,
+                attribution: 'Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> — Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors'
+            }
+        );
+
+        var baseMaps = {
+            'Google Road': layer_GoogleSatellite_0,
+            'Satelit': layer_EsriSatellite,
+            'Topografi': layer_EsriTopo
+        };
+        L.control.layers(baseMaps, null, {
+            position: 'bottomright',
+            collapsed: true,
+            sortLayers: false
+        }).addTo(map);
+
         function pop_AutomaticWaterLevelRecorderAWLR_1(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -832,5 +991,30 @@
             if (!e.target.closest('#side-panel')) searchResults.style.display = 'none';
         });
         </script>
-    </body>
+    
+        <script>
+        (function () {
+            const toggle = document.getElementById('waterFactsToggle');
+            const panel = document.getElementById('waterFactsPanel');
+            const close = document.getElementById('waterFactsClose');
+            if (!toggle || !panel || !close) return;
+
+            function setFactsOpen(open) {
+                panel.hidden = !open;
+                toggle.setAttribute('aria-expanded', String(open));
+            }
+            toggle.addEventListener('click', function () {
+                setFactsOpen(panel.hidden);
+            });
+            close.addEventListener('click', function () {
+                setFactsOpen(false);
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') setFactsOpen(false);
+            });
+        })();
+        </script>
+
+</body>
 </html>
+
